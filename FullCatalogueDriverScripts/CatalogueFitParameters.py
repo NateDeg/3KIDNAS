@@ -161,7 +161,8 @@ def SupplementalIni(RTDict):
     #   Hardcode in the version of the code
     RTDict['KinVer']="3KIDNAS V1.1"
     #   Set the name of the accepted model catalogue file
-    RTDict['AcceptedModelCatalogueFile']=RTDict['KinTR'].replace(" ","_")+"_KinematicModels.csv"
+    RTDict['AcceptedModelCatalogueFile']=RTDict['KinTR'].replace(" ","_")+"_AcceptedKinematicModels.csv"
+    RTDict['FullModelCatalogueFile']=RTDict['KinTR'].replace(" ","_")+"_FullKinematicModels.csv"
     #   Add in a flag to choose the inclination initialization method
     RTDict['IncIniMethod']='WALLABY_Like'
     return RTDict
