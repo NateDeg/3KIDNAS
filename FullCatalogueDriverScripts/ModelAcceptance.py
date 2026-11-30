@@ -38,7 +38,7 @@ def SetCutLimits():
     lim_deltaSinI=0.15
     
     #lim_FluxDiff=1.25
-    lim_FluxDiff=0.5
+    lim_FluxDiff=0.3
     limVRot=0.75
     limSD=0.75
     
@@ -71,8 +71,7 @@ def DetermineSuccess(Model,CutLimits,ModelNames,BeamSize_Pix):
 
     #   Build a model check key that can be used to add to the flags file
     ModelCheckDict={}
-    #CheckKeys=['FitAchieved','nRings','size','Inc','VSys_Err','PA_Err','deltaSinI','NaNErrs','VelLims']
-    CheckKeys=['FitAchieved','nRings','Inc','Inc_Err','PA_Err','deltaSinI','NaNErrs','VelLims','VRotErrs','FluxCheck','VSys_Err','SDErrs','OutlierCheck']
+    CheckKeys=['FitAchieved','nRings','OutlierCheck','Inc_Err','PA_Err','VSys_Err','NaNErrs','FluxCheck','IncLow','IncHigh','MinSize','VRotErrs','SDErrs']
     for key in CheckKeys:
         ModelCheckDict[key]=0
 
@@ -96,18 +95,16 @@ def DetermineSuccess(Model,CutLimits,ModelNames,BeamSize_Pix):
             ModelCheckDict['nRings']=1
         #   If the limits are equal to the number of rings, we do want to flag it, but not remove it
         if nR == CutLimits['lim_nR']:
-            ModelCheckDict['nRings']=2
+            ModelCheckDict['MinSize']=1
         #   The next check is on the number of outliers
         if Model['Model']['nOutliers']/Model['Model']['nBootstraps']> CutLimits['nOutlierMax']:
             AutoSuccess=0
             ModelCheckDict['OutlierCheck']=1
-        elif Model['Model']['nOutliers']>0.1:
-            ModelCheckDict['OutlierCheck']=2
             
-        print(Model['Model'].keys())
-        print(Model['Model']['SN_Integrated'])
-        if np.log10(Model['Model']['SN_Integrated']) <= CutLimits['limSN']:
-            AutoSuccess=0
+        #print(Model['Model'].keys())
+        #print(Model['Model']['SN_Integrated'])
+        #if np.log10(Model['Model']['SN_Integrated']) <= CutLimits['limSN']:
+        #    AutoSuccess=0
             
         #   Check on the PA, Inc, and VSys errors
         i=0
@@ -121,33 +118,30 @@ def DetermineSuccess(Model,CutLimits,ModelNames,BeamSize_Pix):
                 elif key == 'INCLINATION_ERR':
                     ModelCheckDict['Inc_Err']=1
             i+=1
-        #   Check on the inclination -- note this is not acceptablity cut, but just a check
+        #   Check on the inclination
         if Model['Model']['INCLINATION'][0] <= CutLimits['lim_Inc']:
-            ModelCheckDict['Inc']=1
+            ModelCheckDict['IncLow']=1
+            AutoSuccess=0
         elif Model['Model']['INCLINATION'][0] >= CutLimits['lim_IncU']:
-            ModelCheckDict['Inc']=2
+            ModelCheckDict['IncHigh']=1
+            AutoSuccess=0
         
     #   It is possible for all the bootstraps to fail and have NaN's in the errors.  Reject any model where the geometric errors are NaNs
         SuccessCheck=CheckGeoErrorForNaNs(Model)
         if SuccessCheck==0:
             AutoSuccess=0
             ModelCheckDict['NaNErrs']=1
-    #   Make sure projected velocities are inside the cube
-        SuccessCheck=CheckProjectedVel(Model,ModelNames)
-        if SuccessCheck==0:
-            AutoSuccess=0
-            ModelCheckDict['VelLims']=1
         #   Check the median velocity errors
         VRatio=Model['Model']['VROT_ERR']/Model['Model']['VROT']
         VRatMet=np.median(VRatio)
         if VRatMet > CutLimits['limVRot']:
-           AutoSuccess=0
+           #AutoSuccess=0
            ModelCheckDict['VRotErrs']=1
         #   Also check the median SD errors
         SDRatio=Model['Model']['SURFDENS_ERR']/Model['Model']['SURFDENS']
         SDRatMet=np.median(SDRatio)
         if SDRatMet > CutLimits['limSD']:
-           AutoSuccess=0
+           #AutoSuccess=0
            ModelCheckDict['SDErrs']=1
             
         #   Check on the flux
@@ -160,7 +154,10 @@ def DetermineSuccess(Model,CutLimits,ModelNames,BeamSize_Pix):
     Model['ModelSuccess']=AutoSuccess
     #   For clarity, go to the flags file and add all the checks to that file --- note that this file will only exist if the fit was achieved
     if Model['ModelFitAchieved']:
+        #   First add the flags to the flag file
         AddChecksToFlagFile(Model,ModelNames,ModelCheckDict,CutLimits)
+        #   Then set the two key flags that will go into the full output catalogue
+        Model=SetAcceptAndModelFlags(Model,ModelCheckDict)
     
     return Model
     
@@ -266,8 +263,8 @@ def AddChecksToFlagFile(Model,ModelNames,ModelCheckDict,CutLimits):
     FlagDict['nCells']=int(content[5])
     FlagDict['NormGoodness']=float(content[7])
     #   Now set the additional flags based on the fits
-    TargFlags=['FitFlag','nRingsFlag','PAErrFlag','MedianVErrFlag','VSysErrFlag','NormFluxDiffFlag','IncErrFlag','IncFlag','NaNErrFlag','OutlierFlag']
-    MatchedFlags={'FitFlag':'FitAchieved','nRingsFlag':'nRings','PAErrFlag':'PA_Err','MedianVErrFlag':'VRotErrs','VSysErrFlag':'VSys_Err','NormFluxDiffFlag':'FluxCheck','IncErrFlag':'Inc_Err','IncFlag':'Inc','NaNErrFlag':'NaNErrs','OutlierFlag':'OutlierCheck'}
+    TargFlags=['FitFlag','nRingsFlag','PAErrFlag','MedianVErrFlag','VSysErrFlag','NormFluxDiffFlag','IncErrFlag','IncLowFlag','IncHighFlag','MinSizeFlag','NaNErrFlag','OutlierFlag']
+    MatchedFlags={'FitFlag':'FitAchieved','nRingsFlag':'nRings','PAErrFlag':'PA_Err','MedianVErrFlag':'VRotErrs','VSysErrFlag':'VSys_Err','NormFluxDiffFlag':'FluxCheck','IncErrFlag':'Inc_Err','IncLowFlag':'IncLow','IncHighFlag':'IncHigh','MinSizeFlag':'MinSize','NaNErrFlag':'NaNErrs','OutlierFlag':'OutlierCheck'}
 
  
     for key in TargFlags:
@@ -276,5 +273,38 @@ def AddChecksToFlagFile(Model,ModelNames,ModelCheckDict,CutLimits):
         
     DF=pd.DataFrame.from_dict(FlagDict)
     DF.to_csv(ModelNames['FlagFile'],index=False)
+
+
+def SetAcceptAndModelFlags(Model,ModelCheckDict):
+    """
+        This function sets a pair of flags for any given model.  The first is the accepted class, while the second is given by a formula that will provide a unique single flag that can be used to recover all specific model flags.
+    """
+    #   Start by making a flag array
+    nFlags=len(ModelCheckDict.keys())
+    FlagArr=np.zeros(nFlags,dtype='int')
+    fCount=0
+    #   Go through each key in order and add them to the array.
+    for key in ModelCheckDict.keys():
+        FlagArr[fCount]=ModelCheckDict[key]
+        fCount+=1
+    #   Convert this array into a string and store it in the model.
+    Model['Model']['AllFlags']="1"+"".join(map(str, FlagArr))
     
-    #subprocess.run(["rm", OriFlagFile], capture_output=True, text=True)
+    if Model['ModelSuccess']==1:
+        Model['Model']['AcceptanceFlag']=1
+    else:
+        #   If the model fails, we want to set the acceptance flag to zero except for some special circumstances
+        Model['Model']['AcceptanceFlag']=0
+        #   It is possible that the only failure is in the inclination flag.  We want to check on that.  We can use our array of flags to do so.
+        #   Start by summing all flags up to the inclination flag.  We can do this because we ordered the flags somewhat carefully earlier.
+        NonIncFlagSum=np.sum(FlagArr[0:8])
+        #   If all these flags equal zero, then only the inclination failed.  In that case, we'll put these into either a second acceptance class
+        if NonIncFlagSum==0:
+            #   The low inclination flag is in position 8, which goes to acceptance class 2
+            if FlagArr[8]==1:
+                Model['Model']['AcceptanceFlag']=2
+            #   The high inclination flag is in position 9, which goes to acceptance class 3
+            elif FlagArr[9]==1:
+                Model['Model']['AcceptanceFlag']=3
+
+    return Model
