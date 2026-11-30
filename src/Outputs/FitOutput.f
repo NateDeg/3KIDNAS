@@ -347,9 +347,9 @@ c
 
       character(300) OutStr
 
-      character(8) ValStr,ErrStr
+      character(32) ValStr,ErrStr
       character(18) PreambleStr
-      character(20) RadialProfStr(6)
+      character(32) RadialProfStr(6)
 
       character(8) date
       character(10) time
@@ -400,28 +400,28 @@ c       Write out the noise measurements
 c           First the RMS--which needs to be converted
       write(10,*) " "
       PreambleStr="RMS (mJy/beam)"
-      write(ValStr, '(F8.2)')ObservedDC%DH%Uncertainty
+      write(ValStr, *)ObservedDC%DH%Uncertainty
      &              *ObservedBeam%BeamAreaPixels*1000.
       OutStr=PreambleStr//"    "//ValStr
       write(10,'(a)') trim(OutStr)
 c       Next the integrated S/N
       PreambleStr="SN_Integrated "
-      write(ValStr, '(F8.2)')ObservedDC%DH%SN_Int
+      write(ValStr, *)ObservedDC%DH%SN_Int
       OutStr=PreambleStr//"    "//ValStr
       write(10,'(a)') trim(OutStr)
 c       And the peak S/N
       PreambleStr="SN_Peak "
-      write(ValStr, '(F8.2)')ObservedDC%DH%SN_Peak
+      write(ValStr, *)ObservedDC%DH%SN_Peak
       OutStr=PreambleStr//"    "//ValStr
       write(10,'(a)') trim(OutStr)
 c       And the average S/N
       PreambleStr="SN_Avg "
-      write(ValStr, '(F8.2)')ObservedDC%DH%SN_Avg
+      write(ValStr, *)ObservedDC%DH%SN_Avg
       OutStr=PreambleStr//"    "//ValStr
       write(10,'(a)') trim(OutStr)
 c       And the median S/N
       PreambleStr="SN_Median "
-      write(ValStr, '(F8.2)')ObservedDC%DH%SN_Median
+      write(ValStr, *)ObservedDC%DH%SN_Median
       OutStr=PreambleStr//"    "//ValStr
       write(10,'(a)') trim(OutStr)
 
@@ -449,25 +449,25 @@ c      print*, "Central Position Deg", RA,DEC
       do i=0, 7
         if( i.eq. 0) then
             PreambleStr="X_kin (pixels)"
-            write(ValStr, '(F8.2)')ModelTiltedRing%R(0)%CentPos(0)
-            write(ErrStr, '(F5.2)')0.0
+            write(ValStr, *)ModelTiltedRing%R(0)%CentPos(0)
+            write(ErrStr, *)0.0
         elseif(i .eq. 1) then
             PreambleStr="Y_kin (pixels)"
-            write(ValStr, '(F8.2)')ModelTiltedRing%R(0)%CentPos(1)
-            write(ErrStr, '(F5.2)')0.0
+            write(ValStr, *)ModelTiltedRing%R(0)%CentPos(1)
+            write(ErrStr, *)0.0
         elseif(i .eq. 2) then
             PreambleStr="RA_kin (degrees)"
-            write(ValStr, '(F8.2)')RA
-            write(ErrStr, '(F5.2)')0.0
+            write(ValStr, *)RA
+            write(ErrStr, *)0.0
         elseif(i .eq. 3) then
             PreambleStr="DEC_kin (degrees)"
-            write(ValStr, '(F8.2)')DEC
-            write(ErrStr, '(F5.2)')0.0
+            write(ValStr, *)DEC
+            write(ErrStr, *)0.0
         elseif(i .eq. 4) then
             PreambleStr="Inc_kin (degrees)"
-            write(ValStr, '(F5.2)')ModelTiltedRing%R(0)%Inclination
+            write(ValStr, *)ModelTiltedRing%R(0)%Inclination
      &                  *180./Pi
-            write(ErrStr, '(F5.2)')0.0
+            write(ErrStr, *)0.0
         elseif(i .eq. 5) then
             PreambleStr="PA_kin (degrees)"
             PAOut=(ModelTiltedRing%R(0)%PositionAngle*180./Pi)
@@ -480,16 +480,16 @@ c      print*, "Central Position Deg", RA,DEC
                 PAOut=PAOut-360.
                 goto 100
             endif
-            write(ValStr, '(F8.3)')PAOut
-            write(ErrStr, '(F8.3)')0.0
+            write(ValStr, *)PAOut
+            write(ErrStr, *)0.0
         elseif(i .eq. 6) then
             PreambleStr="VSys_kin (km/s)"
-            write(ValStr, '(F8.2)')ModelTiltedRing%R(0)%VSys
-            write(ErrStr, '(F8.2)')0.0
+            write(ValStr, *)ModelTiltedRing%R(0)%VSys
+            write(ErrStr, *)0.0
         elseif(i .eq. 7) then
             PreambleStr="VDisp_kin (km/s)"
-            write(ValStr, '(F8.2)')ModelTiltedRing%R(0)%VDisp
-            write(ErrStr, '(F8.2)')0.0
+            write(ValStr, *)ModelTiltedRing%R(0)%VDisp
+            write(ErrStr, *)0.0
         endif
 
         OutStr=PreambleStr//"    "//ValStr//" "//ErrStr
@@ -517,13 +517,13 @@ c       Get the Surface density in units of M_sol/pc^2
 
         print*, "Rmid",ModelTiltedRing%R(i)%Rmid
      &                  ,abs(ObservedDC%DH%PixelSize(0))
-        write(RadialProfStr(1), '(F8.2)')ModelTiltedRing%R(i)%Rmid
+        write(RadialProfStr(1), *)ModelTiltedRing%R(i)%Rmid
      &                  *abs(ObservedDC%DH%PixelSize(0))
-        write(RadialProfStr(2), '(F8.2)')ModelTiltedRing%R(i)%VRot
-        write(RadialProfStr(3), '(F5.2)')0.
-        write(RadialProfStr(4), '(F5.2)')0.
-        write(RadialProfStr(5), '(G9.2)')SDTemp
-        write(RadialProfStr(6), '(F5.2)')0.
+        write(RadialProfStr(2), *)ModelTiltedRing%R(i)%VRot
+        write(RadialProfStr(3), *)0.
+        write(RadialProfStr(4), *)0.
+        write(RadialProfStr(5), *)SDTemp
+        write(RadialProfStr(6), *)0.
        OutStr=RadialProfStr(1)//RadialProfStr(2)//RadialProfStr(3)
      &          //RadialProfStr(4)//RadialProfStr(5)//RadialProfStr(6)
         write(10,'(a)') trim(OutStr)
