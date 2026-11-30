@@ -107,19 +107,19 @@ def CopySuccessfulModel(ModelNames,FileDict):
         j+=1
         os.system(CpCmd)
         
-def IniResultsDict(SrcCat,KeyParams,SuccesParams,ProfParams,ExtendedProfParams,ScalingParams,FlagParams):
+def IniResultsDict(SrcCat,ParamDefs):
     ResultsDict={}
-    for x in KeyParams:
+    for x in ParamDefs['KeyParams']:
         ResultsDict[x]=[None]*len(SrcCat)
-    for x in SuccesParams:
+    for x in ParamDefs['SuccesParams']:
         ResultsDict[x]=[None]*len(SrcCat)
-    for x in ProfParams:
+    for x in ParamDefs['ProfParams']:
         ResultsDict[x]=[None]*len(SrcCat)
     #for x in ExtendedProfParams:
     #    ResultsDict[x]=[None]*len(SrcCat)
-    for x in ScalingParams:
+    for x in ParamDefs['ScalingParams']:
         ResultsDict[x]=[None]*len(SrcCat)
-    for x in FlagParams:
+    for x in ParamDefs['FlagParams']:
         ResultsDict[x]=[None]*len(SrcCat)
     print(ResultsDict.keys())
     
@@ -132,6 +132,29 @@ def GetDriverFolder():
     GalFitterDir=PipelineDir+"/FitDriverScripts/"
     return locals()
     
+    
+def StorageParamsDefs():
+
+    ParamDefs={}
+
+    ParamDefs['KeyParams']=['name']
+    ParamDefs['ModelParamNames']=['RMS', 'SN_Integrated', 'SN_Peak', 'SN_Avg', 'SN_Median','XCENTER', 'XCENTER_ERR', 'YCENTER', 'YCENTER_ERR', 'INCLINATION', 'INCLINATION_ERR', 'POSITIONANGLE', 'POSITIONANGLE_ERR', 'POSITIONANGLE_G', 'POSITIONANGLE_ERR_G','VSYS', 'VSYS_ERR', 'RA', 'RA_ERR', 'DEC', 'DEC_ERR', 'VDISP', 'VDISP_ERR']
+    ParamDefs['SuccesParams']=['RMS', 'SN_Integrated', 'SN_Peak', 'SN_Avg', 'SN_Median','X_model', 'e_X_model', 'Y_model',
+       'e_Y_model', 'Inc_model', 'e_Inc_model', 'PA_model', 'e_PA_model', 'PA_model_g', 'e_PA_model_g','Vsys_model', 'e_Vsys_model', 'RA_model', 'e_RA_model', 'DEC_model', 'e_DEC_model', 'Vdisp_model', 'e_Vdisp_model']
+    ParamDefs['ProfParams']=['Rad', 'Vrot_model', 'e_Vrot_model', 'Rad_SD', 'SD_model', 'e_SD_model']
+    ParamDefs['ProfParamNames']=['R','VROT', 'VROT_ERR', 'R_SD','SURFDENS', 'SURFDENS_ERR']
+
+
+    ParamDefs['ExtendedProfParams']=['Rad_SD_map', 'SD_map_proj_model', 'e_SD_map_proj_model','SD_map_model', 'e_SD_map_model']
+    ParamDefs['ExtendedProfParamNames']=['R_SD','SURFDENS', 'SURFDENS_ERR','SURFDENS_FACEON', 'SURFDENS_FACEON_ERR']
+
+    ParamDefs['ScalingParams']=['SDMethodFlag', 'RHI_flag','RHI_AS','RHI_low_AS','RHI_high_AS','dist_model','RHI_kpc','RHI_low_kpc','RHI_high_kpc','VHI_flag','VHI','VHI_Err']
+    ParamDefs['ScalingParamNames']=['SDMethodFlag','RHI_flag','RHI_AS','RHI_low_AS','RHI_high_AS','dist_model','RHI_kpc','RHI_low_kpc','RHI_high_kpc','VHI_flag','VHI','VHI_Err']
+    ParamDefs['FlagParams']=['nBootstraps','nOutliers','AcceptanceFlag','AllFlags']
+    ParamDefs['FlagParamNames']=['nBootstraps','nOutliers','AcceptanceFlag','AllFlags']
+    return ParamDefs
+    
+
 
 def GenerateAcceptedModelOutpouts(Cat,RTDict):
     print("Checking Results")
@@ -161,24 +184,10 @@ def GenerateAcceptedModelOutpouts(Cat,RTDict):
     sys.path.append(ModDict['GalFitterDir'])
     #   Now set up an empty dictionary to store the needed parameters
 
-
-    KeyParams=['name']
-    ModelParamNames=['RMS', 'SN_Integrated', 'SN_Peak', 'SN_Avg', 'SN_Median','XCENTER', 'XCENTER_ERR', 'YCENTER', 'YCENTER_ERR', 'INCLINATION', 'INCLINATION_ERR', 'POSITIONANGLE', 'POSITIONANGLE_ERR', 'POSITIONANGLE_G', 'POSITIONANGLE_ERR_G','VSYS', 'VSYS_ERR', 'RA', 'RA_ERR', 'DEC', 'DEC_ERR', 'VDISP', 'VDISP_ERR']
-    SuccesParams=['RMS', 'SN_Integrated', 'SN_Peak', 'SN_Avg', 'SN_Median','X_model', 'e_X_model', 'Y_model',
-       'e_Y_model', 'Inc_model', 'e_Inc_model', 'PA_model', 'e_PA_model', 'PA_model_g', 'e_PA_model_g','Vsys_model', 'e_Vsys_model', 'RA_model', 'e_RA_model', 'DEC_model', 'e_DEC_model', 'Vdisp_model', 'e_Vdisp_model']
-    ProfParams=['Rad', 'Vrot_model', 'e_Vrot_model', 'Rad_SD', 'SD_model', 'e_SD_model']
-    ProfParamNames=['R','VROT', 'VROT_ERR', 'R_SD','SURFDENS', 'SURFDENS_ERR']
-
-
-    ExtendedProfParams=['Rad_SD_map', 'SD_map_proj_model', 'e_SD_map_proj_model','SD_map_model', 'e_SD_map_model']
-    ExtendedProfParamNames=['R_SD','SURFDENS', 'SURFDENS_ERR','SURFDENS_FACEON', 'SURFDENS_FACEON_ERR']
-    
-    ScalingParams=['SDMethodFlag', 'RHI_flag','RHI_AS','RHI_low_AS','RHI_high_AS','dist_model','RHI_kpc','RHI_low_kpc','RHI_high_kpc','VHI_flag','VHI','VHI_Err']
-    ScalingParamNames=['SDMethodFlag','RHI_flag','RHI_AS','RHI_low_AS','RHI_high_AS','dist_model','RHI_kpc','RHI_low_kpc','RHI_high_kpc','VHI_flag','VHI','VHI_Err']
-    FlagParams=['nBootstraps','nOutliers','KFlag']
-    FlagParamNames=['nBootstraps','nOutliers','KFlag']
-    
-    ResultsDict=IniResultsDict(Cat,KeyParams,SuccesParams,ProfParams,ExtendedProfParams,ScalingParams,FlagParams)
+    ParamDefs=StorageParamsDefs()
+    #   Initialize a limited acceptance dictionary and a full dictionary for all models
+    AcceptedResultsDict=IniResultsDict(Cat,ParamDefs)
+    FullResultsDict=IniResultsDict(Cat,ParamDefs)
     #print("Results Dictionary", ResultsDict)
     
 
@@ -225,14 +234,16 @@ def GenerateAcceptedModelOutpouts(Cat,RTDict):
 
         #   See whether the model fits our success rules
         Results=MA.DetermineSuccess(Results,CutLimits,ModelNames,BeamSize_Pixels)
+        #   Add the KinTR to the results
+        Results['Model']['KinTR']=RTDict['KinTR']
 
         #   If the model is successfully, then we'll want to set up the output folder properly and add it to a dictionary
         if Results['ModelSuccess']==1:
-            Results['Model']['KinTR']=RTDict['KinTR']
             k=AutoAccepted
             #   Copy the appropriate files to a new folder
             CopySuccessfulModel(ModelNames,RTDict)
             
+            """
             for x in KeyParams:
                 ResultsDict[x][k]=Results[x]
             #if Results['ModelSuccess']==1:
@@ -249,14 +260,6 @@ def GenerateAcceptedModelOutpouts(Cat,RTDict):
                 Arr=Results['Model'][y]
                 Str=', '.join([str(Val) for Val in Arr])
                 ResultsDict[x][k]=Str
-            """
-            j=0
-            for x in ExtendedProfParams:
-                y=ExtendedProfParamNames[j]
-                Arr=Results['Model']['ExtendedSDProfile'][y]
-                Str=', '.join([str(Val) for Val in Arr])
-                ResultsDict[x][k]=Str
-            """
                 
             for j in range(len(ScalingParams)):
                 x=ScalingParams[j]
@@ -267,20 +270,66 @@ def GenerateAcceptedModelOutpouts(Cat,RTDict):
                 x=FlagParams[j]
                 y=FlagParamNames[j]
                 ResultsDict[x][k]=Results['Model'][y]
-
+            """
+            #   Store the accepted model in one dictionary
+            AddModelToDict(AcceptedResultsDict,Results,k,ParamDefs)
             AutoAccepted+=1
-            
+        #   Regardless of success, store the model in the full dictionary
+        AddModelToDict(FullResultsDict,Results,i,ParamDefs)
+    
     print("Total Automatically Accepted Models",AutoAccepted)
 
     #   Once done, we want to trim the final dictionary to only the accepted elements
-    for key in ResultsDict.keys():
-        ResultsDict[key]=np.delete(ResultsDict[key],slice(AutoAccepted,len(ResultsDict[key])))
+    for key in AcceptedResultsDict.keys():
+        AcceptedResultsDict[key]=np.delete(AcceptedResultsDict[key],slice(AutoAccepted,len(AcceptedResultsDict[key])))
 
-    
-    DF=pd.DataFrame.from_dict(ResultsDict)
+    #   Save the accepted model catalogue
+    DF=pd.DataFrame.from_dict(AcceptedResultsDict)
     #   Name the CSV file
     RTDict['AcceptedModelCatalogueFile']=RTDict['KinFolder']+RTDict['AcceptedModelCatalogueFile']
     DF.to_csv(RTDict['AcceptedModelCatalogueFile'],index=False)
+
+    #   Save the full model catalogue
+    DF=pd.DataFrame.from_dict(FullResultsDict)
+    #   Name the CSV file
+    RTDict['FullModelCatalogueFile']=RTDict['TargFolder']+RTDict['FullModelCatalogueFile']
+    DF.to_csv(RTDict['FullModelCatalogueFile'],index=False)
+
+    
+def AddModelToDict(ResultsDict,Results,k,ParamDefs):
+    """
+    This function adds a specific set of results to one of the full results dictionaries
+    """
+    #   Start by storing the parameters that are used as cross-matching keys
+    for x in ParamDefs['KeyParams']:
+        ResultsDict[x][k]=Results[x]
+    #if Results['ModelSuccess']==1:
+    #    Results['Model']['T_FinFit']=np.array([Results['T_FinFit']])
+
+    #   Now store any parameters that are related to the success of the model
+    for j in range(len(ParamDefs['SuccesParams'])):
+        x=ParamDefs['SuccesParams'][j]
+        y=ParamDefs['ModelParamNames'][j]
+        ResultsDict[x][k]=Results['Model'][y][0]
+    #   Add store the model profiles
+    j=0
+    for x in ParamDefs['ProfParams']:
+        y=ParamDefs['ProfParamNames'][j]
+        j+=1
+        Arr=Results['Model'][y]
+        Str=', '.join([str(Val) for Val in Arr])
+        ResultsDict[x][k]=Str
+    #   And the scaling parameters (i.e R_HI and V_HI and associated errors)
+    for j in range(len(ParamDefs['ScalingParams'])):
+        x=ParamDefs['ScalingParams'][j]
+        y=ParamDefs['ScalingParamNames'][j]
+        ResultsDict[x][k]=Results['Model']['ScalingDict'][y]
+    #   And any of the flags
+    for j in range(len(ParamDefs['FlagParams'])):
+        x=ParamDefs['FlagParams'][j]
+        y=ParamDefs['FlagParamNames'][j]
+        ResultsDict[x][k]=Results['Model'][y]
+
 
 def AddProvenanceKeywords(GalaxyDict,RTDict):
     #       Fix the processed cube keywords
