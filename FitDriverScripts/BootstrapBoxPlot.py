@@ -136,7 +136,7 @@ def BootstrapBoxPlot(GalaxyDict,GeneralDict,BootstrapParams):
     #   Set the plot name
     PltName=GalaxyDict['WRKP_ResultsFolder']+GalaxyDict['ObjName']+"_GeoBoxPlot.png"
     #   Save the plot
-    plt.savefig(PltName, format='png',bbox_inches='tight')
+    plt.savefig(PltName, format='png',bbox_inches='tight',dpi=50,pad_inches=0.1)
     #   Close the plot
     plt.close()
 
