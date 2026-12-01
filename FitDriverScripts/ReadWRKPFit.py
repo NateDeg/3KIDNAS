@@ -26,6 +26,7 @@ def LoadBestFitModelFile(FileName):
     if os.path.isfile(FileName) == False:
         FitAchieved=False
         AvgDict={'FITAchieved':FitAchieved}
+        AvgDict=NoModelFit(AvgDict)
         return AvgDict
     else:
         FitAchieved=True
@@ -116,6 +117,7 @@ def LoadBootstrappedFit(FileName):
     if os.path.isfile(FileName) == False:
         FitAchieved=False
         AvgDict={'FITAchieved':FitAchieved}
+        AvgDict=NoModelFit(AvgDict)
         return AvgDict
     else:
         FitAchieved=True
@@ -280,3 +282,35 @@ def ScalingFlagLineAssign_RHI(Line):
     Val2=int(S[1].strip())
     Vals=np.array([Val1,Val2])
     return Vals
+
+def NoModelFit(AvgDict):
+    """
+    This function fills in the various model parameters for the model dictionary with NaN's when no fitting file is found.
+    """
+
+    ScalingDict={}
+    ScalingDict['SDMethodFlag']=-1
+    ScalingDict['RHI_flag']=-1
+    ScalingDict['VHI_flag']=-1
+    ScalingKeys=['RHI_AS','RHI_low_AS','RHI_high_AS','RHI_kpc','RHI_low_kpc','RHI_high_kpc','VHI','VHI_Err','dist_model']
+    for key in ScalingKeys:
+        ScalingDict[key]=np.nan
+ 
+    ModelKeys=['R','R_SD','XCENTER','XCENTER_ERR','YCENTER','YCENTER_ERR','INCLINATION','INCLINATION_ERR','POSITIONANGLE','POSITIONANGLE_ERR','VSYS','VSYS_ERR','VROT','VROT_ERR','SURFDENS','SURFDENS_ERR','RA','RA_ERR','DEC','DEC_ERR','VDISP','VDISP_ERR','POSITIONANGLE_G','POSITIONANGLE_ERR_G','SURFDENS_FACEON','SURFDENS_FACEON_ERR']
+    for key in ModelKeys:
+        AvgDict[key]=np.array([np.nan])
+ 
+    AvgDict['nBootstraps']=-1
+    AvgDict['nBS_Success']=-1
+    AvgDict['nOutliers']=-1
+    AvgDict['KFlag']=-1
+    AvgDict['CHI2']=-1
+
+    #AvgDict['ExtendedSDProfile']=SDExtendedProfile
+    AvgDict['ScalingDict']=ScalingDict
+    #       Add in the noise values to the dictionary
+    NoiseKeys=["RMS","SN_Integrated","SN_Peak","SN_Avg","SN_Median"]
+    for key in NoiseKeys:
+        AvgDict[key]=np.array([np.nan])
+
+    return AvgDict

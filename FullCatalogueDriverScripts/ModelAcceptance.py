@@ -157,7 +157,7 @@ def DetermineSuccess(Model,CutLimits,ModelNames,BeamSize_Pix):
         #   First add the flags to the flag file
         AddChecksToFlagFile(Model,ModelNames,ModelCheckDict,CutLimits)
         #   Then set the two key flags that will go into the full output catalogue
-        Model=SetAcceptAndModelFlags(Model,ModelCheckDict)
+    Model=SetAcceptAndModelFlags(Model,ModelCheckDict)
     
     return Model
     
@@ -279,6 +279,11 @@ def SetAcceptAndModelFlags(Model,ModelCheckDict):
     """
         This function sets a pair of flags for any given model.  The first is the accepted class, while the second is given by a formula that will provide a unique single flag that can be used to recover all specific model flags.
     """
+    if Model['ModelFitAchieved']==False:
+        Model['Model']['AcceptanceFlag']=0
+        Model['Model']['AllFlags']="11111111111111"
+        return Model
+    
     #   Start by making a flag array
     nFlags=len(ModelCheckDict.keys())
     FlagArr=np.zeros(nFlags,dtype='int')

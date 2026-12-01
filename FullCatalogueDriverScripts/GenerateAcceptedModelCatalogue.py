@@ -78,10 +78,10 @@ def LoadModelOutputs(ModelNames,FileDict):
     except:
         ModelNames['T_IniFit']=-1
 
-    if ModelNames['ModelFitAchieved']:
-        import ReadWRKPFit as RPF
+    #if ModelNames['ModelFitAchieved']:
+    import ReadWRKPFit as RPF
         #   Read the model file
-        ModelNames['Model']=RPF.LoadBootstrappedFit(ModelNames['ModelFile'])
+    ModelNames['Model']=RPF.LoadBootstrappedFit(ModelNames['ModelFile'])
     #print(ModelNames['ModelFitAchieved'],ModelNames['ModelFile'])
     return ModelNames
     
@@ -242,35 +242,7 @@ def GenerateAcceptedModelOutpouts(Cat,RTDict):
             k=AutoAccepted
             #   Copy the appropriate files to a new folder
             CopySuccessfulModel(ModelNames,RTDict)
-            
-            """
-            for x in KeyParams:
-                ResultsDict[x][k]=Results[x]
-            #if Results['ModelSuccess']==1:
-            #    Results['Model']['T_FinFit']=np.array([Results['T_FinFit']])
 
-            for j in range(len(SuccesParams)):
-                x=SuccesParams[j]
-                y=ModelParamNames[j]
-                ResultsDict[x][k]=Results['Model'][y][0]
-            j=0
-            for x in ProfParams:
-                y=ProfParamNames[j]
-                j+=1
-                Arr=Results['Model'][y]
-                Str=', '.join([str(Val) for Val in Arr])
-                ResultsDict[x][k]=Str
-                
-            for j in range(len(ScalingParams)):
-                x=ScalingParams[j]
-                y=ScalingParamNames[j]
-                ResultsDict[x][k]=Results['Model']['ScalingDict'][y]
-                
-            for j in range(len(FlagParams)):
-                x=FlagParams[j]
-                y=FlagParamNames[j]
-                ResultsDict[x][k]=Results['Model'][y]
-            """
             #   Store the accepted model in one dictionary
             AddModelToDict(AcceptedResultsDict,Results,k,ParamDefs)
             AutoAccepted+=1
